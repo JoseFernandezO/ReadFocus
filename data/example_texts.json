@@ -1,0 +1,69 @@
+{
+  "texts": [
+    {
+      "id": "default",
+      "title": "El Pueblo de Montaña",
+      "difficulty": "medium",
+      "word_count": 195,
+      "estimated_reading_time_seconds": 120,
+      "content": [
+        "El sol brillaba intensamente sobre el pequeño pueblo de montaña. Los niños jugaban en la plaza central mientras los adultos conversaban a la sombra de los viejos árboles.  Era un día tranquilo, como muchos otros en aquel lugar apartado del bullicio de la ciudad.",
+        "María caminaba lentamente por la calle principal, observando las flores que adornaban los balcones de las casas antiguas. Cada primavera, el pueblo se transformaba en un jardín colorido que atraía visitantes de lugares lejanos.",
+        "En la panadería de don José, el aroma del pan recién horneado se mezclaba con el olor dulce de los pasteles. Los clientes hacían fila pacientemente, sabiendo que la espera valía la pena por aquellos productos artesanales que habían hecho famoso al establecimiento.",
+        "La biblioteca del pueblo, aunque pequeña, contenía tesoros invaluables. Libros antiguos con historias locales, manuscritos de poetas olvidados y fotografías que documentaban la evolución del lugar a través de las décadas.",
+        "Al atardecer, las campanas de la iglesia marcaban el fin de la jornada. Los comercios cerraban sus puertas y las familias se reunían para compartir la cena, continuando una tradición que se mantenía viva generación tras generación."
+      ]
+    },
+    {
+      "id": "easy_children",
+      "title": "El Gato Curioso",
+      "difficulty": "easy",
+      "word_count": 85,
+      "estimated_reading_time_seconds": 60,
+      "age_range": "6-8",
+      "content": [
+        "Había una vez un gato muy curioso llamado Michi.  Tenía el pelo naranja y los ojos verdes como las hojas de los árboles.",
+        "Un día, Michi vio una mariposa azul en el jardín. La mariposa volaba de flor en flor.  Michi quería jugar con ella.",
+        "El gato saltó y saltó, pero la mariposa siempre volaba más alto. Al final, Michi se cansó y se durmió bajo el sol calentito.",
+        "La mariposa se posó suavemente en su nariz. Los dos se hicieron amigos."
+      ]
+    },
+    {
+      "id": "complex_academic",
+      "title": "Neuroplasticidad Cerebral",
+      "difficulty": "hard",
+      "word_count": 156,
+      "estimated_reading_time_seconds": 180,
+      "age_range": "14+",
+      "content": [
+        "La neuroplasticidad, también conocida como plasticidad cerebral, se refiere a la capacidad del sistema nervioso para cambiar su estructura y funcionamiento a lo largo de la vida, en respuesta a la experiencia y el aprendizaje.",
+        "Durante décadas, los científicos creyeron que el cerebro adulto era estático e inmutable. Sin embargo, investigaciones recientes han demostrado que las neuronas pueden formar nuevas conexiones sinápticas y que incluso pueden generarse nuevas células nerviosas en ciertas regiones cerebrales.",
+        "Este fenómeno tiene implicaciones significativas para la rehabilitación de pacientes con lesiones cerebrales, el tratamiento de trastornos del desarrollo y la comprensión de cómo el aprendizaje modifica físicamente nuestro cerebro.",
+        "Los estudios con neuroimagen funcional han revelado que actividades como aprender un nuevo idioma o tocar un instrumento musical producen cambios medibles en la estructura cerebral."
+      ]
+    }
+  ],
+  "diagnostic_tasks": [
+    {
+      "id": "tracking",
+      "title": "Seguimiento de Punto",
+      "description": "Sigue el punto rojo con la mirada mientras se mueve",
+      "duration_seconds": 30,
+      "type": "smooth_pursuit"
+    },
+    {
+      "id": "fixation",
+      "title": "Fijación Central",
+      "description": "Mantén la mirada fija en el punto central",
+      "duration_seconds": 20,
+      "type": "sustained_attention"
+    },
+    {
+      "id": "saccade",
+      "title": "Sacadas Rápidas",
+      "description": "Mira rápidamente hacia cada punto que aparezca",
+      "duration_seconds": 25,
+      "type": "prosaccade"
+    }
+  ]
+}

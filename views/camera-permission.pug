@@ -1,0 +1,99 @@
+extends layout
+
+block content
+    .permission-page
+        . permission-container
+.permission-icon 📹
+
+h1 Permiso de Cámara Requerido
+
+p.permission-description
+    | ReadFocus utiliza tu cámara web para realizar seguimiento ocular (eye-tracking).
+    | Esto nos permite analizar tus patrones de movimiento visual.
+
+. permission-details
+h3 ¿Qué capturamos?
+ul
+    li ✅ Movimientos oculares (coordenadas X, Y)
+    li ✅ Patrones de fijación y sacadas
+    li ❌ NO grabamos video
+    li ❌ NO guardamos imágenes de tu rostro
+    li ❌ NO compartimos datos con terceros
+
+h3 ¿Para qué se usa?
+ul
+    li 🔬 Detectar patrones neurológicos
+    li 📊 Generar mapas de calor visuales
+    li 🤖 Análisis mediante inteligencia artificial
+    li 📋 Crear reporte de evaluación
+
+.permission-warning
+    strong ⚠️ Importante:
+    |  Sin acceso a la cámara, no podemos realizar la evaluación.
+
+.permission-actions
+    button.btn.btn-primary. btn-large#request-camera Permitir Acceso a Cámara
+    a.btn.btn-secondary(href="/") Cancelar
+
+#camera-status. camera-status(style="display: none")
+    .status-icon ✅
+    p Cámara detectada correctamente
+    video#camera-preview(autoplay muted style="width: 320px;height:240px;border-radius:8px;margin:20px 0")
+    button.btn.btn-success. btn-large#continue-btn Continuar con la Evaluación
+
+script.
+    const sessionId = new URLSearchParams(window.location. search).get('session_id');
+    const mode = new URLSearchParams(window. location.search).get('mode') || 'monitor';
+
+    document.getElementById('request-camera').addEventListener('click', async function() {
+        this.disabled = true;
+        this.textContent = 'Solicitando permisos... ';
+
+        try {
+            const stream = await navigator.mediaDevices. getUserMedia({
+                video: {
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                }
+            });
+
+            console.log('✅ Permisos de cámara otorgados');
+
+            // Mostrar preview
+            const video = document.getElementById('camera-preview');
+            video.srcObject = stream;
+
+            document.getElementById('camera-status').style.display = 'block';
+            this.style.display = 'none';
+
+            // Guardar permisos en sesión
+            if (sessionId) {
+                await fetch('/api/update-camera-permission', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        camera_granted: true,
+                        camera_info: {
+                            width: stream.getVideoTracks()[0].getSettings().width,
+                            height: stream.getVideoTracks()[0].getSettings().height
+                        }
+                    })
+                });
+            }
+
+        } catch (err) {
+            console.error('❌ Error:', err);
+            alert('No se pudo acceder a la cámara. Error:  ' + err.message);
+            this.disabled = false;
+            this.textContent = 'Reintentar';
+        }
+    });
+
+    document.getElementById('continue-btn').addEventListener('click', function() {
+        if (sessionId) {
+            window.location.href = '/calibracion?session_id=' + sessionId + '&mode=' + mode;
+        } else {
+            alert('Error: No se encontró ID de sesión');
+        }
+    });

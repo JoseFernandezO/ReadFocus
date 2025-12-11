@@ -1,0 +1,107 @@
+extends layout
+
+block content
+    header.header
+        .header-content
+            a.logo(href="/") Read#[span Focus]
+            .reading-stats
+                .stat-item
+                    .value#time-elapsed 0:00
+                    .label Tiempo
+                .stat-item
+                    . value#points-count 0
+.label Puntos
+
+main. reading-page
+    .container
+      . reading-container
+        .reading-header
+          h2 📖 Sesión de Lectura
+          p#session-status Preparando tracking...
+
+        .text-content#text-content
+          p El sol brillaba intensamente sobre el pequeño pueblo de montaña. Los niños jugaban en la plaza central mientras los adultos conversaban a la sombra de los viejos árboles.  Era un día tranquilo, como muchos otros en aquel lugar apartado del bullicio de la ciudad.
+
+          p María caminaba lentamente por la calle principal, observando las flores que adornaban los balcones de las casas antiguas. Cada primavera, el pueblo se transformaba en un jardín colorido que atraía visitantes de lugares lejanos.
+
+          p En la panadería de don José, el aroma del pan recién horneado se mezclaba con el olor dulce de los pasteles. Los clientes hacían fila pacientemente, sabiendo que la espera valía la pena por aquellos productos artesanales que habían hecho famoso al establecimiento.
+
+          p La biblioteca del pueblo, aunque pequeña, contenía tesoros invaluables.  Libros antiguos con historias locales, manuscritos de poetas olvidados y fotografías que documentaban la evolución del lugar a través de las décadas.
+
+          p Al atardecer, las campanas de la iglesia marcaban el fin de la jornada. Los comercios cerraban sus puertas y las familias se reunían para compartir la cena, continuando una tradición que se mantenía viva generación tras generación.
+
+        .reading-controls
+          button.btn.btn-secondary#pause-btn Pausar
+          button.btn.btn-primary. btn-large#finish-btn Finalizar Lectura
+
+    #status-text Inicializando...
+
+script.
+    const sessionId = '#{sessionId}';
+    const textId = '#{textId}';
+    let startTime = null;
+    let timerInterval = null;
+
+    const textContent = document.getElementById('text-content'). textContent;
+    const wordCount = textContent.trim().split(/\s+/).length;
+
+    async function initReading() {
+        if (typeof webgazer !== 'undefined' && webgazer.isReady && webgazer.isReady()) {
+            startTracking();
+        } else {
+            const initialized = await ReadFocusClient. init();
+            if (initialized) {
+                setTimeout(startTracking, 1000);
+            }
+        }
+    }
+
+    function startTracking() {
+        ReadFocusClient.startTracking(sessionId, 'monitor');
+        startTime = Date.now();
+        document.getElementById('session-status').textContent = 'Tracking activo - Lee normalmente';
+        timerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+        if (! startTime) return;
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+        document.getElementById('time-elapsed').textContent = minutes + ':' + seconds.toString().padStart(2, '0');
+        document.getElementById('points-count').textContent = ReadFocusClient.state.totalPointsSent + ReadFocusClient.state.gazeBuffer.length;
+    }
+
+    document.getElementById('pause-btn').addEventListener('click', function() {
+        if (ReadFocusClient.state.isPaused) {
+            ReadFocusClient.resume();
+            this.textContent = 'Pausar';
+        } else {
+            ReadFocusClient.pause();
+            this.textContent = 'Reanudar';
+        }
+    });
+
+    document.getElementById('finish-btn').addEventListener('click', async function() {
+        this.disabled = true;
+        this.textContent = 'Procesando...';
+        clearInterval(timerInterval);
+
+        try {
+            const result = await ReadFocusClient. stopTracking(wordCount);
+
+            if (result.success) {
+                window.location.href = result.redirect_url;
+            } else {
+                alert('Error al finalizar: ' + (result. error || 'Error desconocido'));
+                this.disabled = false;
+                this.textContent = 'Finalizar Lectura';
+            }
+        } catch (err) {
+            alert('Error: ' + err.message);
+            this.disabled = false;
+            this.textContent = 'Finalizar Lectura';
+        }
+    });
+
+    window.addEventListener('load', initReading);

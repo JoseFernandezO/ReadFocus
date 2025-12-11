@@ -1,0 +1,184 @@
+extends layout
+
+block content
+    header.header
+        .header-content
+            a.logo(href="/") Read#[span Focus]
+
+    main
+        .consent-form
+            h1 Consentimiento
+            p.subtitle
+                if isDiagnostic
+                    | Modo Diagnóstico - Evaluación Estructurada
+                else
+                    | Modo Monitoreo - Sesión de Lectura
+
+            if isDiagnostic
+                .alert.alert-warning
+                    strong ⚠️ Modo Diagnóstico:
+                    |  Esta evaluación incluye tareas estructuradas para cribado de indicadores de atención.  Los resultados son orientativos y NO constituyen diagnóstico médico.
+
+            .alert.alert-info
+                strong Cámara requerida:
+                |  Esta aplicación utiliza la cámara web para seguimiento ocular. No se almacenan imágenes ni video, solo datos derivados del movimiento ocular.
+
+            form#consent-form
+                input(type="hidden" name="mode" value=mode)
+
+                h3 Datos del participante
+
+                .form-group
+                    label(for="child_name") Nombre del participante *
+                    input(type="text" id="child_name" name="child_name" required placeholder="Nombre completo")
+
+                .form-group
+                    label(for="child_age") Edad
+                    input(type="number" id="child_age" name="child_age" min="4" max="99" placeholder="Edad en años")
+
+                h3 Consentimiento parental (menores de 18)
+
+                .form-group
+                    label(for="adult_name") Nombre del adulto responsable
+                    input(type="text" id="adult_name" name="adult_name" placeholder="Nombre del padre/madre/tutor")
+
+                .form-group
+                    label(for="adult_email") Email del adulto (opcional)
+                    input(type="email" id="adult_email" name="adult_email" placeholder="email@ejemplo.com")
+
+                h3 Aceptación
+
+                .form-group
+                    .checkbox-group
+                        input(type="checkbox" id="consent" name="consent" required)
+                        label(for="consent") Acepto participar en esta evaluación.  No es diagnóstico médico.
+
+                if isDiagnostic
+                    .form-group
+                        .checkbox-group
+                            input(type="checkbox" id="consent_diagnostic" name="consent_diagnostic" required)
+                            label(for="consent_diagnostic") Entiendo que el Modo Diagnóstico incluye tareas específicas de evaluación y que los resultados son indicativos.
+
+                button.btn.btn-primary.btn-block.btn-large#submit-btn(type="submit") Continuar
+
+    script.
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('Script de consent cargado (DOM listo)');
+
+            const form = document.getElementById('consent-form');
+            const submitBtn = document.getElementById('submit-btn');
+
+            if (!form) {
+                console.error('❌ Formulario no encontrado');
+                return;
+            }
+            if (!submitBtn) {
+                console.error('❌ Botón de envío no encontrado');
+                return;
+            }
+
+            console.log('✅ Formulario y botón encontrados');
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                console.log('📤 Formulario enviado (preventDefault)');
+
+                submitBtn.disabled = true;
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Procesando...';
+
+                try {
+                    // Obtener datos del formulario
+                    const childName = document.getElementById('child_name')?.value || '';
+                    const childAge = document.getElementById('child_age')?.value || '';
+                    const adultName = document.getElementById('adult_name')?.value || '';
+                    const adultEmail = document.getElementById('adult_email')?.value || '';
+                    const consent = document.getElementById('consent')?.checked || false;
+                    const consentDiagnostic = document.getElementById('consent_diagnostic');
+                    const modeInput = document.querySelector('input[name="mode"]');
+                    const mode = modeInput?.value || 'monitor';
+
+                    console.log('📋 Datos del formulario:', {
+                        mode,
+                        childName: childName.slice(0, 10) + '...',
+                        consent,
+                        consentDiagnostic: consentDiagnostic?.checked
+                    });
+
+                    // Validaciones
+                    if (!consent) {
+                        throw new Error('Debes aceptar el consentimiento principal');
+                    }
+
+                    if (!childName || childName.trim() === '') {
+                        throw new Error('El nombre del participante es requerido');
+                    }
+
+                    // Validación específica para modo diagnóstico
+                    if (mode === 'diagnostic' && consentDiagnostic && !consentDiagnostic.checked) {
+                        throw new Error('Debes aceptar el consentimiento para modo diagnóstico');
+                    }
+
+                    const data = {
+                        mode: mode,
+                        child: {
+                            name: childName.trim(),
+                            age: childAge ? parseInt(childAge, 10) : null
+                        },
+                        adult: {
+                            name: adultName ? adultName.trim() : null,
+                            email: adultEmail ? adultEmail.trim() : null
+                        },
+                        consent: true,
+                        consent_diagnostic: consentDiagnostic ? consentDiagnostic.checked : false,
+                        calibration: null
+                    };
+
+                    console.log('📤 Enviando datos:', data);
+
+                    const response = await fetch('/api/create-session', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+
+                    console.log('📡 Respuesta recibida:', {
+                        status: response.status,
+                        statusText: response.statusText,
+                        headers: Object.fromEntries(response.headers.entries())
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Error HTTP ${response.status}: ${response.statusText}`);
+                    }
+
+                    const contentType = response.headers.get('content-type') || '';
+                    if (!contentType.includes('application/json')) {
+                        const text = await response.text();
+                        console.error('❌ Respuesta no es JSON:', text.slice(0, 500));
+                        throw new Error('El servidor no devolvió JSON válido');
+                    }
+
+                    const result = await response.json();
+                    console.log('✅ Resultado parseado:', result);
+
+                    if (result.success && result.redirect_url) {
+                        console.log('🔄 Redirigiendo a:', result.redirect_url);
+                        window.location.href = result.redirect_url;
+                    } else {
+                        throw new Error(result.error || 'Respuesta del servidor inválida');
+                    }
+
+                } catch (err) {
+                    console.error('❌ Error capturado:', err);
+                    alert(`Error: ${err.message}\n\nRevisa la consola del navegador (F12) para más detalles.`);
+                } finally {
+                    // Restaurar botón siempre
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                }
+            });
+        });

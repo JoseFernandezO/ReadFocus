@@ -1,0 +1,407 @@
+extends layout
+
+block content
+    header.header
+        . header-content
+          a. logo(href="/") Read#[span Focus]
+
+    main.report-page
+        .container
+            .report-container#report-container
+                .report-header
+                    h1 📊 Reporte de Evaluación
+                    p.report-meta#report-meta Cargando...
+
+                #report-content
+                    .loading-spinner
+                        .spinner-icon 🔄
+p ⏳ Cargando datos del reporte...
+p. loading-subtext Procesando análisis de IA...
+
+.disclaimer
+    strong ⚠️ Aviso Legal Importante:
+    |  Este reporte es generado mediante inteligencia artificial y eye-tracking para fines de
+    strong cribado inicial y educativo únicamente.
+    |  Los resultados NO constituyen un diagnóstico médico definitivo.
+    br
+    |  Para una evaluación clínica completa, consulte con:
+    ul.specialist-list
+        li 🧠 Neurólogo (Parkinson, temblores, trastornos del movimiento)
+        li 👨‍⚕️ Psiquiatra o Psicólogo Clínico (TDAH, déficit atencional)
+        li 📚 Psicopedagogo (Dislexia, dificultades de aprendizaje)
+        li 👁️ Oftalmólogo (Problemas visuales)
+
+.reading-controls#report-actions(style="display: none")
+    button.btn.btn-secondary(onclick="window.print()") 🖨️ Imprimir Reporte
+    button.btn. btn-secondary#download-json 📥 Descargar JSON
+    button.btn.btn-primary#download-pdf 📄 Generar PDF
+    a.btn.btn-success(href="/") 🔄 Nueva Evaluación
+
+script.
+    const sessionId = '#{sessionId}';
+    let reportData = null;
+    let aiDiagnosisData = null;
+
+    window.addEventListener('load', loadReport);
+
+    async function loadReport() {
+        try {
+            const response = await fetch('/api/report/' + sessionId);
+            const data = await response. json();
+
+            if (! data.success) {
+                throw new Error(data.error || 'Error cargando reporte');
+            }
+
+            reportData = data.report;
+            aiDiagnosisData = data.ai_diagnosis;
+            renderReport(data.report);
+            document.getElementById('report-actions').style.display = 'flex';
+
+        } catch (err) {
+            document.getElementById('report-content').innerHTML = '<div class="alert alert-danger"><strong>❌ Error:</strong> ' + err.message + '<br><br><a href="/" class="btn btn-primary">Volver al inicio</a></div>';
+        }
+    }
+
+    function renderReport(report) {
+        const meta = document.getElementById('report-meta');
+        const modeLabel = report.mode === 'diagnostic' ? '🔬 Evaluación Diagnóstica' : '📖 Monitoreo de Lectura';
+        const duration = Math.floor(report.duration_seconds / 60) + 'm ' + (report.duration_seconds % 60) + 's';
+        const fecha = new Date(report.started_at).toLocaleDateString('es-ES', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        meta.innerHTML = '<strong>Tipo: </strong> ' + modeLabel + ' | <strong>Duración:</strong> ' + duration + ' | <strong>Fecha:</strong> ' + fecha;
+
+        let html = '';
+
+        // SECCIÓN 1: DIAGNÓSTICO DE IA (Si existe)
+        if (report.ai_diagnosis) {
+            html += renderAIDiagnosis(report.ai_diagnosis);
+        }
+
+        // SECCIÓN 2: MÉTRICAS TÉCNICAS
+        if (report.metrics) {
+            html += renderMetrics(report.metrics, report.mode);
+        }
+
+        // SECCIÓN 3: HEATMAP (si existe)
+        if (report.heatmap) {
+            html += renderHeatmap(report.heatmap);
+        }
+
+        // SECCIÓN 4: RECOMENDACIONES
+        html += renderRecommendations(report);
+
+        // SECCIÓN 5: NOTAS
+        if (report.notes) {
+            html += '<div class="notes-section"><h3>📋 Notas Técnicas</h3><p>' + report.notes. replace(/\n/g, '<br>') + '</p></div>';
+        }
+
+        document.getElementById('report-content').innerHTML = html;
+    }
+
+    function renderAIDiagnosis(aiDiagnosis) {
+        const diagnosis = aiDiagnosis.primary_diagnosis || 'NORMAL';
+        const confidence = Math.round((aiDiagnosis.confidence || 0) * 100);
+        const predictions = aiDiagnosis.predictions || [];
+
+        // Determinar severidad visual
+        let severityClass = 'normal';
+        let severityLabel = 'Normal';
+        let severityIcon = '✅';
+
+        if (diagnosis !== 'NORMAL') {
+            if (confidence > 75) {
+                severityClass = 'high';
+                severityLabel = 'Alta Confianza';
+                severityIcon = '⚠️';
+            } else if (confidence > 50) {
+                severityClass = 'medium';
+                severityLabel = 'Confianza Media';
+                severityIcon = '⚠️';
+            } else {
+                severityClass = 'low';
+                severityLabel = 'Baja Confianza';
+                severityIcon = 'ℹ️';
+            }
+        }
+
+        // Mapeo de diagnósticos a nombres legibles
+        const diagnosisNames = {
+            'NORMAL':  'Patrón Normal',
+            'PARKINSON': 'Indicadores de Parkinson',
+            'ADHD': 'Indicadores de TDAH',
+            'DYSLEXIA': 'Indicadores de Dislexia',
+            'TREMOR': 'Temblor Detectado',
+            'VISUAL_ATTN': 'Déficit Atencional Visual'
+        };
+
+        const diagnosisDescriptions = {
+            'NORMAL': 'Los patrones de movimiento ocular analizados se encuentran dentro de parámetros normales.  No se detectaron indicadores significativos de condiciones neurológicas.',
+            'PARKINSON': 'Se detectaron patrones asociados con enfermedad de Parkinson:  inestabilidad en fijaciones, sacadas lentas, temblor ocular.  Estos son indicadores de cribado que requieren confirmación médica.',
+            'ADHD': 'Patrones compatibles con Trastorno por Déficit de Atención:  alta frecuencia de sacadas, fijaciones breves, atención dispersa, dificultad para mantener foco sostenido.',
+            'DYSLEXIA': 'Se observaron patrones típicos de dislexia: excesivas regresiones durante lectura, sacadas irregulares, fijaciones prolongadas, dificultad en seguimiento lineal.',
+            'TREMOR': 'Detección de temblor en movimientos oculares:  oscilaciones de alta frecuencia durante fijación, inestabilidad visual.  Compatible con temblor esencial o parkinsoniano.',
+            'VISUAL_ATTN': 'Déficit en atención visual: fijaciones dispersas, baja concentración en áreas relevantes, alta variabilidad atencional.'
+        };
+
+        let html = '<div class="ai-diagnosis-section severity-' + severityClass + '">';
+        html += '<div class="diagnosis-header">';
+        html += '<h2>🤖 Análisis de Inteligencia Artificial</h2>';
+        html += '<div class="ai-badge">Powered by Teachable Machine</div>';
+        html += '</div>';
+
+        // Diagnóstico principal
+        html += '<div class="primary-diagnosis">';
+        html += '<div class="diagnosis-icon">' + severityIcon + '</div>';
+        html += '<div class="diagnosis-content">';
+        html += '<h3>' + (diagnosisNames[diagnosis] || diagnosis) + '</h3>';
+        html += '<div class="confidence-bar-container">';
+        html += '<div class="confidence-label">Confianza del Modelo:  ' + confidence + '%</div>';
+        html += '<div class="confidence-bar"><div class="confidence-fill severity-' + severityClass + '" style="width: ' + confidence + '%"></div></div>';
+        html += '<div class="confidence-status">' + severityLabel + '</div>';
+        html += '</div>';
+        html += '<p class="diagnosis-description">' + (diagnosisDescriptions[diagnosis] || 'Análisis en proceso') + '</p>';
+        html += '</div></div>';
+
+        // Predicciones secundarias
+        if (predictions && predictions.length > 1) {
+            html += '<div class="secondary-predictions">';
+            html += '<h4>Otras Posibilidades Detectadas:</h4>';
+            html += '<div class="predictions-grid">';
+
+            predictions.slice(0, 4).forEach(function(pred) {
+                const predConf = Math.round(pred.probability * 100);
+                if (predConf > 10 && pred.className !== diagnosis) {
+                    html += '<div class="prediction-card">';
+                    html += '<div class="pred-name">' + (diagnosisNames[pred.className] || pred.className) + '</div>';
+                    html += '<div class="pred-confidence">' + predConf + '%</div>';
+                    html += '<div class="pred-bar"><div class="pred-fill" style="width:' + predConf + '%"></div></div>';
+                    html += '</div>';
+                }
+            });
+
+            html += '</div></div>';
+        }
+
+        // Advertencia médica
+        if (diagnosis !== 'NORMAL') {
+            html += '<div class="medical-warning">';
+            html += '<strong>⚠️ IMPORTANTE:</strong> Este análisis es una herramienta de cribado basada en IA. ';
+            html += '<strong>NO es un diagnóstico médico definitivo.</strong> ';
+            html += 'Se recomienda encarecidamente consultar con un profesional de la salud especializado para una evaluación clínica completa.';
+            html += '</div>';
+        }
+
+        html += '</div>';
+
+        return html;
+    }
+
+    function renderMetrics(metrics, mode) {
+        let html = '<div class="metrics-section">';
+        html += '<h2>📊 Métricas Técnicas de Eye-Tracking</h2>';
+        html += '<div class="metrics-grid">';
+
+        if (mode === 'monitor') {
+            // Métricas de lectura
+            html += createMetricCard('Fijaciones', metrics.total_fixations, '', 'normal');
+            html += createMetricCard('Regresiones', metrics.total_regressions, '', metrics.total_regressions > 15 ? 'warning' : 'normal');
+            html += createMetricCard('Reg/100 palabras', metrics.regressions_per_100_words. toFixed(1), '', metrics.regressions_per_100_words > 10 ? 'warning' : 'normal');
+            html += createMetricCard('Omisiones', metrics.total_omissions, 'líneas', metrics.total_omissions > 3 ? 'warning' : 'normal');
+            html += createMetricCard('Atención', Math.round(metrics.pct_attention_inside_text * 100) + '%', '', metrics.pct_attention_inside_text < 0.7 ? 'warning' : 'success');
+            html += createMetricCard('Velocidad', metrics.words_per_minute, 'PPM', metrics.words_per_minute < 60 ? 'info' : 'normal');
+        } else {
+            // Métricas diagnósticas
+            html += createMetricCard('Fijaciones', metrics.total_fixations, '', 'normal');
+            html += createMetricCard('Variabilidad', metrics.fixation_variability ?  metrics.fixation_variability. toFixed(2) : 'N/A', 'ms', 'normal');
+            html += createMetricCard('Latencia Sacadas', metrics.mean_saccade_latency_ms ?  metrics.mean_saccade_latency_ms.toFixed(0) : 'N/A', 'ms', 'normal');
+            html += createMetricCard('Atención Sostenida', metrics.attention_bout_mean_s ? metrics.attention_bout_mean_s.toFixed(1) : 'N/A', 's', 'normal');
+            html += createMetricCard('Índice Impulsividad', metrics.impulsivity_index ? metrics.impulsivity_index.toFixed(2) : 'N/A', '', 'normal');
+            html += createMetricCard('Puntos Totales', metrics.total_gaze_points || 0, '', 'info');
+        }
+
+        html += '</div></div>';
+
+        return html;
+    }
+
+    function createMetricCard(label, value, unit, type) {
+        const typeClass = type || 'normal';
+        return '<div class="metric-card metric-' + typeClass + '"><div class="metric-value">' + value + (unit ? '<span class="metric-unit">' + unit + '</span>' : '') + '</div><div class="metric-label">' + label + '</div></div>';
+    }
+
+    function renderHeatmap(heatmap) {
+        if (!heatmap. by_line || heatmap.by_line.length === 0) {
+            return '';
+        }
+
+        let html = '<div class="heatmap-section">';
+        html += '<h2>🔥 Mapa de Calor Visual</h2>';
+        html += '<p class="section-subtitle">Distribución de tiempo de fijación por área de interés</p>';
+
+        const maxDur = Math.max. apply(null, heatmap. by_line.map(function(l) { return l.fixation_duration_ms; }));
+
+        html += '<div class="heatmap-container">';
+
+        heatmap.by_line.forEach(function(line) {
+            const pct = maxDur > 0 ? (line.fixation_duration_ms / maxDur) * 100 : 0;
+            const hue = 120 - (pct * 1.2); // Verde a Rojo
+
+            html += '<div class="heatmap-row">';
+            html += '<span class="heatmap-label">Línea ' + (line.line_index + 1) + '</span>';
+            html += '<div class="heatmap-bar-container">';
+            html += '<div class="heatmap-bar" style="width:' + pct + '%;background: linear-gradient(90deg, hsl(' + hue + ',70%,60%), hsl(' + hue + ',70%,50%))"></div>';
+            html += '</div>';
+            html += '<span class="heatmap-value">' + Math.round(line.fixation_duration_ms) + 'ms</span>';
+            html += '<span class="heatmap-count">(' + line.fixation_count + ' fij. )</span>';
+            html += '</div>';
+        });
+
+        html += '</div></div>';
+
+        return html;
+    }
+
+    function renderRecommendations(report) {
+        let html = '<div class="recommendations-section">';
+        html += '<h2>💡 Recomendaciones Personalizadas</h2>';
+
+        const recommendations = [];
+
+        // Basado en diagnóstico IA
+        if (report.ai_diagnosis) {
+            const diagnosis = report.ai_diagnosis.primary_diagnosis;
+
+            if (diagnosis === 'PARKINSON') {
+                recommendations.push({
+                    icon: '🧠',
+                    title: 'Evaluación Neurológica',
+                    text: 'Consultar con neurólogo especializado en trastornos del movimiento.  Realizar estudios complementarios:  TAC/RMN cerebral, análisis de dopamina.',
+                    priority: 'high'
+                });
+                recommendations.push({
+                    icon: '💊',
+                    title: 'Seguimiento Médico',
+                    text: 'Si ya hay diagnóstico de Parkinson, compartir este reporte con su médico tratante para ajuste de medicación.',
+                    priority: 'medium'
+                });
+            } else if (diagnosis === 'ADHD') {
+                recommendations.push({
+                    icon: '👨‍⚕️',
+                    title: 'Evaluación Psiquiátrica/Psicológica',
+                    text: 'Consultar con psiquiatra o psicólogo clínico especializado en TDAH. Realizar batería neuropsicológica completa (CPT, WISC, etc.).',
+                    priority: 'high'
+                });
+                recommendations.push({
+                    icon: '📚',
+                    title: 'Estrategias de Aprendizaje',
+                    text:  'Considerar técnicas de manejo atencional:  pomodoro, ambientes sin distracciones, ejercicios de mindfulness.',
+                    priority: 'medium'
+                });
+            } else if (diagnosis === 'DYSLEXIA') {
+                recommendations.push({
+                    icon: '📖',
+                    title: 'Evaluación Psicopedagógica',
+                    text: 'Consultar con psicopedagogo o especialista en dificultades de aprendizaje. Realizar pruebas estandarizadas de lectura.',
+                    priority: 'high'
+                });
+                recommendations.push({
+                    icon: '🎓',
+                    title: 'Intervención Educativa',
+                    text: 'Programa de reeducación lectora personalizado. Método multisensorial (Orton-Gillingham, etc.). Adaptaciones curriculares.',
+                    priority: 'high'
+                });
+            } else if (diagnosis === 'TREMOR') {
+                recommendations.push({
+                    icon: '🔬',
+                    title: 'Estudios Neurológicos',
+                    text: 'Evaluación neurológica completa. Electromiografía para caracterizar el temblor.  Descartar causas secundarias (tiroides, medicamentos).',
+                    priority: 'high'
+                });
+            } else if (diagnosis === 'VISUAL_ATTN') {
+                recommendations.push({
+                    icon: '👁️',
+                    title: 'Evaluación Oftalmológica',
+                    text: 'Descartar problemas visuales primarios (refracción, motilidad ocular). Evaluar función visual superior.',
+                    priority: 'high'
+                });
+                recommendations. push({
+                    icon: '🧩',
+                    title: 'Entrenamiento Atencional',
+                    text: 'Ejercicios de atención visual sostenida. Terapia ocupacional si es necesario.',
+                    priority: 'medium'
+                });
+            } else if (diagnosis === 'NORMAL') {
+                recommendations.push({
+                    icon: '✅',
+                    title: 'Resultados Normales',
+                    text: 'Los patrones analizados están dentro de los parámetros esperados. No se detectaron indicadores de preocupación.',
+                    priority: 'low'
+                });
+                recommendations.push({
+                    icon: '📅',
+                    title: 'Seguimiento Preventivo',
+                    text: 'Repetir evaluación anualmente como medida preventiva, especialmente si hay factores de riesgo o historia familiar.',
+                    priority: 'low'
+                });
+            }
+        }
+
+        // Recomendaciones generales
+        recommendations.push({
+            icon: '📄',
+            title: 'Documentación',
+            text: 'Guardar este reporte y compartirlo con profesionales de salud. Incluir en historia clínica.',
+            priority: 'medium'
+        });
+
+        recommendations.push({
+            icon: '🔄',
+            title: 'Re-evaluación',
+            text:  'Realizar nueva evaluación en 3-6 meses para seguimiento de evolución o efectividad de intervenciones.',
+            priority: 'low'
+        });
+
+        html += '<div class="recommendations-grid">';
+
+        recommendations.forEach(function(rec) {
+            const priorityClass = 'priority-' + rec.priority;
+            html += '<div class="recommendation-card ' + priorityClass + '">';
+            html += '<div class="rec-icon">' + rec.icon + '</div>';
+            html += '<div class="rec-content">';
+            html += '<h4>' + rec.title + '</h4>';
+            html += '<p>' + rec.text + '</p>';
+            html += '</div>';
+            html += '</div>';
+        });
+
+        html += '</div></div>';
+
+        return html;
+    }
+
+    // Descargar JSON
+    document.getElementById('download-json').addEventListener('click', function() {
+        if (! reportData) return;
+
+        const dataStr = JSON.stringify(reportData, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'readfocus_report_' + sessionId + '.json';
+        a. click();
+        URL.revokeObjectURL(url);
+    });
+
+    // Generar PDF (simulado - requiere librería adicional)
+    document.getElementById('download-pdf').addEventListener('click', function() {
+        alert('Funcionalidad de PDF en desarrollo.  Por ahora, usa "Imprimir" y selecciona "Guardar como PDF" en tu navegador.');
+        window.print();
+    });

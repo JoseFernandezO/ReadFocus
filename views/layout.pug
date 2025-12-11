@@ -1,0 +1,12 @@
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title= title || 'ReadFocus'
+        link(rel="stylesheet" href="/css/styles.css")
+        script(src="https://webgazer.cs.brown.edu/webgazer.js" defer)
+        script(src="/js/webgazer-client.js" defer)
+    body(class=pageClass || '')
+        block content
+        block scripts

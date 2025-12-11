@@ -1,0 +1,55 @@
+{
+  "session_id": "example-session-001",
+  "mode": "monitor",
+  "text_id": "default",
+  "started_at": "2024-01-15T10:00:00Z",
+  "ended_at": "2024-01-15T10:02:30Z",
+  "duration_seconds": 150,
+  "words_count": 195,
+  "child": {
+    "name": "Juan Ejemplo",
+    "age": 10
+  },
+  "adult": {
+    "name": "María García",
+    "email": "maria@example.com"
+  },
+  "consent_by_adult": true,
+  "calibration": {
+    "offset_x": 15,
+    "offset_y": -8,
+    "scale_x": 1.0,
+    "scale_y": 1.0
+  },
+  "metrics": {
+    "total_fixations": 156,
+    "total_regressions": 8,
+    "regressions_per_100_words": 4.1,
+    "total_omissions": 1,
+    "pct_attention_inside_text": 0.84,
+    "words_per_minute": 78,
+    "avg_fixation_duration_ms": 245,
+    "total_gaze_points": 4520
+  },
+  "heatmap": {
+    "by_line": [
+      { "line_index": 0, "fixation_duration_ms": 3200, "fixation_count": 12 },
+      { "line_index": 1, "fixation_duration_ms": 2800, "fixation_count": 10 },
+      { "line_index": 2, "fixation_duration_ms": 4100, "fixation_count": 15 },
+      { "line_index": 3, "fixation_duration_ms": 3500, "fixation_count": 13 },
+      { "line_index": 4, "fixation_duration_ms": 2200, "fixation_count": 8 },
+      { "line_index": 5, "fixation_duration_ms": 3800, "fixation_count": 14 },
+      { "line_index": 6, "fixation_duration_ms": 4500, "fixation_count": 17 },
+      { "line_index": 7, "fixation_duration_ms": 2900, "fixation_count": 11 },
+      { "line_index": 8, "fixation_duration_ms": 3100, "fixation_count": 12 },
+      { "line_index": 9, "fixation_duration_ms": 2600, "fixation_count": 9 }
+    ]
+  },
+  "events": [
+    { "type": "regression", "timestamp_ms": 15230, "from_line": 2, "to_line": 1 },
+    { "type": "regression", "timestamp_ms": 34500, "from_line": 4, "to_line": 3 },
+    { "type": "regression", "timestamp_ms": 67800, "from_line": 6, "to_line": 5 },
+    { "type": "omission", "timestamp_ms": 89200, "skipped_line": 7 }
+  ],
+  "notes": "Sesión de ejemplo con datos simulados para testing.\n📋 Este es un análisis de cribado/educativo.  No constituye diagnóstico médico.\n🔬 Para una evaluación profesional, consulte con un especialista."
+}

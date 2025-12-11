@@ -1,0 +1,283 @@
+{
+  "conditions": [
+    {
+      "code": "NORMAL",
+      "name": "Patrón Normal",
+      "category": "baseline",
+      "description": "Movimientos oculares dentro de parámetros típicos",
+      "typical_patterns": {
+        "fixation_duration_ms": {"mean": 250, "std": 50},
+        "saccade_amplitude_deg": {"mean": 4, "std": 2},
+        "regression_rate":  {"max": 0.15},
+        "pursuit_gain": {"min": 0.85, "max": 1.0}
+      },
+      "prevalence": "baseline",
+      "requires_intervention": false
+    },
+    {
+      "code": "PARKINSON",
+      "name": "Enfermedad de Parkinson",
+      "category": "neurodegenerative",
+      "description": "Trastorno neurodegenerativo que afecta el sistema motor, incluyendo movimientos oculares",
+      "typical_patterns": {
+        "fixation_instability":  true,
+        "tremor_frequency_hz": {"range": [4, 6]},
+        "saccade_hypometria": true,
+        "slow_saccades": true,
+        "reduced_pursuit_gain": true,
+        "increased_catch_up_saccades": true
+      },
+      "eye_tracking_markers": [
+        "Temblor en fijaciones (4-6 Hz)",
+        "Sacadas lentas e hipométricas",
+        "Múltiples sacadas correctivas",
+        "Seguimiento suave deteriorado",
+        "Aumento de latencia sacádica"
+      ],
+      "severity_indicators": {
+        "mild": {
+          "fixation_variability": {"min": 30, "max": 50},
+          "saccade_velocity_reduction": {"min": 0, "max": 20}
+        },
+        "moderate": {
+          "fixation_variability": {"min": 50, "max": 80},
+          "saccade_velocity_reduction": {"min": 20, "max": 40}
+        },
+        "severe": {
+          "fixation_variability": {"min": 80, "max": 150},
+          "saccade_velocity_reduction": {"min": 40, "max": 70}
+        }
+      },
+      "differential_diagnosis": [
+        "Temblor esencial",
+        "Parkinsonismo inducido por fármacos",
+        "Parálisis supranuclear progresiva"
+      ],
+      "recommended_specialists": [
+        "Neurólogo especialista en trastornos del movimiento",
+        "Geriatra (en adultos mayores)"
+      ],
+      "additional_tests": [
+        "DaTSCAN",
+        "RMN cerebral",
+        "Evaluación clínica completa (UPDRS)"
+      ],
+      "prevalence": "1-2% en mayores de 60 años"
+    },
+    {
+      "code": "ADHD",
+      "name":  "Trastorno por Déficit de Atención e Hiperactividad",
+      "category": "neurodevelopmental",
+      "description": "Patrón persistente de inatención y/o hiperactividad-impulsividad",
+      "typical_patterns": {
+        "high_saccade_frequency": true,
+        "short_fixations": true,
+        "variable_attention": true,
+        "increased_anticipatory_saccades": true,
+        "poor_antisaccade_performance": true,
+        "scattered_scanning": true
+      },
+      "eye_tracking_markers": [
+        "Fijaciones breves (<200ms)",
+        "Alta frecuencia de sacadas",
+        "Patrón de escaneo desorganizado",
+        "Errores en antisacadas (>40%)",
+        "Baja atención sostenida",
+        "Variabilidad en latencias"
+      ],
+      "subtypes": {
+        "inattentive": {
+          "predominant_markers": ["scattered_fixations", "long_latencies", "omissions"]
+        },
+        "hyperactive_impulsive": {
+          "predominant_markers": ["excessive_saccades", "short_fixations", "anticipatory_errors"]
+        },
+        "combined": {
+          "predominant_markers": ["all_above"]
+        }
+      },
+      "severity_indicators": {
+        "mild": {
+          "antisaccade_error_rate": {"min": 0.3, "max": 0.4},
+          "fixation_duration_ms": {"min": 180, "max": 220}
+        },
+        "moderate": {
+          "antisaccade_error_rate": {"min":  0.4, "max":  0.6},
+          "fixation_duration_ms": {"min": 150, "max": 180}
+        },
+        "severe": {
+          "antisaccade_error_rate": {"min": 0.6, "max": 1.0},
+          "fixation_duration_ms": {"min":  100, "max": 150}
+        }
+      },
+      "age_considerations": {
+        "children": "Patrones más pronunciados, mayor variabilidad",
+        "adolescents": "Compensaciones estratégicas pueden enmascarar síntomas",
+        "adults":  "Síntomas pueden ser más sutiles"
+      },
+      "recommended_specialists": [
+        "Psiquiatra infantil o de adultos",
+        "Psicólogo clínico",
+        "Neuropsicólogo"
+      ],
+      "additional_tests": [
+        "Escalas de Conners",
+        "CPT (Continuous Performance Test)",
+        "WISC/WAIS",
+        "Evaluación neuropsicológica completa"
+      ],
+      "prevalence": "5-7% en niños, 2.5% en adultos"
+    },
+    {
+      "code": "DYSLEXIA",
+      "name": "Dislexia del Desarrollo",
+      "category":  "learning_disorder",
+      "description": "Dificultad específica del aprendizaje de la lectura",
+      "typical_patterns": {
+        "excessive_regressions": true,
+        "long_fixations": true,
+        "short_saccade_amplitude": true,
+        "irregular_reading_path": true,
+        "frequent_refixations": true,
+        "poor_return_sweeps": true
+      },
+      "eye_tracking_markers": [
+        "Regresiones frecuentes (>20%)",
+        "Fijaciones prolongadas (>300ms)",
+        "Sacadas pequeñas durante lectura",
+        "Dificultad en cambios de línea",
+        "Patrón de lectura errático",
+        "Omisión de palabras"
+      ],
+      "reading_metrics": {
+        "regressions_per_100_words": {"normal": "<10", "dyslexic": ">20"},
+        "mean_fixation_duration_ms": {"normal": "200-250", "dyslexic": "300-400"},
+        "saccade_amplitude_chars": {"normal": "7-9", "dyslexic": "3-5"}
+      },
+      "severity_indicators": {
+        "mild": {
+          "reading_speed_wpm": {"min": 80, "max": 100},
+          "regression_rate": {"min": 0.15, "max": 0.25}
+        },
+        "moderate": {
+          "reading_speed_wpm": {"min": 50, "max": 80},
+          "regression_rate": {"min": 0.25, "max": 0.40}
+        },
+        "severe": {
+          "reading_speed_wpm": {"min": 20, "max": 50},
+          "regression_rate": {"min": 0.40, "max": 0.70}
+        }
+      },
+      "comorbidities": [
+        "Disgrafía",
+        "Discalculia",
+        "TDAH (30-40% comorbilidad)",
+        "Trastornos del lenguaje"
+      ],
+      "recommended_specialists": [
+        "Psicopedagogo",
+        "Logopeda",
+        "Neuropsicólogo",
+        "Oftalmólogo (descartar causas visuales)"
+      ],
+      "interventions": [
+        "Método multisensorial (Orton-Gillingham)",
+        "Programas de conciencia fonológica",
+        "Entrenamiento en decodificación",
+        "Adaptaciones curriculares"
+      ],
+      "prevalence": "5-10% de la población"
+    },
+    {
+      "code": "TREMOR",
+      "name": "Temblor Esencial",
+      "category": "movement_disorder",
+      "description": "Temblor involuntario de acción, puede afectar movimientos oculares",
+      "typical_patterns": {
+        "gaze_instability": true,
+        "high_frequency_oscillations": true,
+        "tremor_during_fixation": true,
+        "variable_amplitude": true
+      },
+      "eye_tracking_markers": [
+        "Oscilaciones rítmicas (4-12 Hz)",
+        "Inestabilidad en fijación",
+        "Micro-sacadas aumentadas",
+        "Temblor visible en heatmap"
+      ],
+      "tremor_characteristics": {
+        "frequency_hz": {"range": [4, 12]},
+        "amplitude_pixels": {"range": [5, 30]},
+        "pattern":  "rítmico",
+        "triggers": ["estrés", "fatiga", "cafeína"]
+      },
+      "differential_diagnosis": [
+        "Parkinson (temblor de reposo vs acción)",
+        "Temblor fisiológico aumentado",
+        "Temblor cerebeloso",
+        "Temblor psicogénico"
+      ],
+      "recommended_specialists": [
+        "Neurólogo",
+        "Especialista en trastornos del movimiento"
+      ],
+      "additional_tests": [
+        "Electromiografía",
+        "Acelerometría",
+        "RMN cerebral (descartar causas secundarias)",
+        "Pruebas de función tiroidea"
+      ],
+      "prevalence": "0.4-6% de la población"
+    },
+    {
+      "code":  "VISUAL_ATTN",
+      "name": "Déficit de Atención Visual",
+      "category": "attention",
+      "description": "Dificultad para procesar y atender información visual",
+      "typical_patterns": {
+        "scattered_fixations": true,
+        "low_attention_ratio": true,
+        "inefficient_search": true,
+        "poor_target_detection": true
+      },
+      "eye_tracking_markers": [
+        "Fijaciones dispersas",
+        "Bajo porcentaje en área de interés (<60%)",
+        "Búsqueda visual ineficiente",
+        "Alta variabilidad atencional",
+        "Distractibilidad aumentada"
+      ],
+      "possible_causes": [
+        "Déficit atencional primario",
+        "Problemas visuales no corregidos",
+        "Trastorno de procesamiento visual",
+        "Fatiga o medicación"
+      ],
+      "recommended_specialists": [
+        "Oftalmólogo",
+        "Optometrista comportamental",
+        "Neuropsicólogo",
+        "Terapeuta ocupacional"
+      ],
+      "additional_tests": [
+        "Examen visual completo",
+        "Evaluación de motilidad ocular",
+        "Pruebas de procesamiento visual",
+        "Evaluación neuropsicológica"
+      ],
+      "interventions": [
+        "Terapia visual",
+        "Ejercicios de atención sostenida",
+        "Corrección de problemas refractivos",
+        "Estrategias compensatorias"
+      ]
+    }
+  ],
+  "important_notes": {
+    "screening_vs_diagnosis": "Los resultados de eye-tracking son herramientas de CRIBADO. Un resultado positivo indica necesidad de evaluación profesional, NO es un diagnóstico definitivo.",
+    "comorbidity":  "Muchas condiciones presentan síntomas superpuestos. La evaluación profesional es esencial para diagnóstico diferencial.",
+    "age_factors": "Los patrones oculares normales varían con la edad. Los rangos de referencia deben ajustarse según el grupo etario.",
+    "environmental_factors": "Fatiga, medicación, problemas visuales no corregidos y condiciones de la prueba pueden afectar resultados.",
+    "cultural_considerations": "Patrones de lectura pueden variar según el idioma y sistema de escritura."
+  }
+}

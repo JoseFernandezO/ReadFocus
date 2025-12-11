@@ -1,0 +1,45 @@
+extends layout
+
+block content
+    .calibration-page
+        h1 Calibración
+
+        .calibration-instructions
+            p Sigue con la mirada cada punto que aparezca en la pantalla.
+            p Mantén la mirada fija en cada punto durante 2 segundos aproximadamente.
+            .alert.alert-info Asegúrate de que tu cara esté bien iluminada y visible en la cámara.
+
+        .calibration-area#calibration-area
+
+        button.btn.btn-primary.btn-large#start-calibration Iniciar Calibración
+
+        #status-text Preparando cámara...
+
+    script.
+        const sessionId = !{JSON.stringify(sessionId)};
+        const mode = !{JSON.stringify(mode)};
+
+        document.getElementById('start-calibration').addEventListener('click', async function() {
+            this.disabled = true;
+            this.textContent = 'Calibrando...';
+
+            const initialized = await ReadFocusClient.init();
+
+            if (!initialized) {
+                this.disabled = false;
+                this.textContent = 'Reintentar';
+                return;
+            }
+
+            await ReadFocusClient.startCalibration(function(calibrationTransform) {
+                console.log('Calibración completada:', calibrationTransform);
+
+                setTimeout(function() {
+                    if (mode === 'diagnostic') {
+                        window.location.href = '/diagnostic?session_id=' + sessionId;
+                    } else {
+                        window.location.href = '/read?session_id=' + sessionId + '&text_id=default';
+                    }
+                }, 1500);
+            });
+        });

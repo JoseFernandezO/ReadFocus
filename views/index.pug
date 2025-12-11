@@ -1,0 +1,31 @@
+extends layout
+
+block content
+    header.header
+        .header-content
+            a.logo(href="/") Read#[span Focus]
+
+    main.landing
+        .container
+            section.hero
+                h1 👁️ ReadFocus
+                p Herramienta de monitoreo de lectura y cribado visual mediante eye-tracking.  Analiza patrones de lectura para detectar posibles dificultades.
+
+            section.mode-selection
+                .mode-card.monitor(onclick="location.href='/consent? mode=monitor'")
+                    .icon 📖
+                    h2 Modo Monitoreo
+                    p Analiza patrones de lectura durante una sesión de lectura. Ideal para seguimiento educativo y detección de dificultades lectoras.
+                    button.btn.btn-primary.btn-large Comenzar Lectura
+
+                .mode-card.diagnostic(onclick="location.href='/consent?mode=diagnostic'")
+                    .icon 🔬
+                    h2 Modo Diagnóstico
+                    p Evaluación estructurada con tareas específicas para cribado de indicadores neurológicos y de atención. Requiere consentimiento adicional.
+                    button.btn.btn-success.btn-large Iniciar Evaluación
+
+            .disclaimer
+                    strong Aviso importante:
+                    |  Esta herramienta es de carácter educativo y de cribado inicial.
+                    strong No constituye diagnóstico médico.
+                    |  Para menores de edad se requiere consentimiento parental. Los resultados deben ser interpretados por profesionales cualificados.

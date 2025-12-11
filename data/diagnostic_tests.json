@@ -1,0 +1,171 @@
+{
+  "diagnostic_tests": [
+    {
+      "id": "tremor_detection",
+      "name": "Detección de Temblor",
+      "category": "movement",
+      "duration_seconds": 20,
+      "instructions": [
+        "Mantén la mirada fija en el punto central",
+        "Intenta no mover la cabeza",
+        "Respira normalmente",
+        "No parpadees en exceso"
+      ],
+      "analysis_targets": ["PARKINSON", "TREMOR"],
+      "metrics_focus": [
+        "fixation_stability",
+        "gaze_variability",
+        "micro_saccades",
+        "tremor_frequency"
+      ],
+      "normal_ranges": {
+        "fixation_stability": {"min": 0, "max": 30},
+        "gaze_variability": {"min": 0, "max": 50}
+      }
+    },
+    {
+      "id": "smooth_pursuit",
+      "name":  "Seguimiento Suave",
+      "category": "movement",
+      "duration_seconds": 30,
+      "instructions": [
+        "Sigue el punto con la mirada",
+        "Mantén la cabeza quieta",
+        "Movimiento solo con los ojos",
+        "No pierdas el punto de vista"
+      ],
+      "analysis_targets": ["PARKINSON"],
+      "metrics_focus": [
+        "pursuit_gain",
+        "catch_up_saccades",
+        "velocity_profile",
+        "lag_time"
+      ],
+      "movement_pattern": {
+        "type": "circular",
+        "radius": 150,
+        "speed": "slow",
+        "frequency_hz": 0.3
+      }
+    },
+    {
+      "id": "prosaccade",
+      "name": "Sacadas Rápidas",
+      "category":  "attention",
+      "duration_seconds":  25,
+      "instructions": [
+        "Mira rápidamente a cada punto",
+        "Sé lo más rápido posible",
+        "Sé preciso",
+        "No anticipes la posición"
+      ],
+      "analysis_targets": ["ADHD", "VISUAL_ATTN"],
+      "metrics_focus": [
+        "saccade_latency",
+        "saccade_accuracy",
+        "saccade_velocity",
+        "error_rate"
+      ],
+      "normal_ranges": {
+        "latency_ms": {"min": 150, "max": 250},
+        "accuracy_pixels": {"min": 0, "max": 50}
+      }
+    },
+    {
+      "id": "antisaccade",
+      "name":  "Sacadas Anti-automáticas",
+      "category":  "executive",
+      "duration_seconds":  20,
+      "instructions":  [
+        "Mira al lado OPUESTO del punto",
+        "Ignora el impulso automático",
+        "Requiere control consciente",
+        "No mires el punto que aparece"
+      ],
+      "analysis_targets": ["ADHD"],
+      "metrics_focus": [
+        "error_rate",
+        "correction_saccades",
+        "inhibition_failures",
+        "latency"
+      ],
+      "difficulty":  "high",
+      "normal_ranges": {
+        "error_rate": {"min": 0, "max":  0.3}
+      }
+    },
+    {
+      "id": "reading_pattern",
+      "name": "Análisis de Lectura",
+      "category": "learning",
+      "duration_seconds":  40,
+      "instructions": [
+        "Lee el texto normalmente",
+        "Intenta comprender lo que lees",
+        "No te preocupes por la velocidad",
+        "Lee de forma natural"
+      ],
+      "analysis_targets": ["DYSLEXIA", "ADHD"],
+      "metrics_focus": [
+        "regression_rate",
+        "fixation_duration",
+        "saccade_amplitude",
+        "line_tracking"
+      ],
+      "text_properties": {
+        "font_size": 18,
+        "line_height": 30,
+        "word_spacing": "normal",
+        "complexity": "medium"
+      }
+    },
+    {
+      "id": "visual_search",
+      "name": "Búsqueda Visual",
+      "category": "attention",
+      "duration_seconds":  30,
+      "instructions": [
+        "Busca el objetivo específico",
+        "Escanea toda el área",
+        "Indica cuando lo encuentres",
+        "Sé sistemático"
+      ],
+      "analysis_targets": ["VISUAL_ATTN", "ADHD"],
+      "metrics_focus": [
+        "search_efficiency",
+        "scanning_pattern",
+        "target_detection_time",
+        "false_positives"
+      ]
+    }
+  ],
+  "test_batteries": {
+    "parkinson_screening": {
+      "name": "Cribado de Parkinson",
+      "tests": ["tremor_detection", "smooth_pursuit", "prosaccade"],
+      "total_duration_minutes": 3,
+      "sensitivity": 0.85,
+      "specificity": 0.78
+    },
+    "adhd_screening": {
+      "name": "Cribado de TDAH",
+      "tests": ["prosaccade", "antisaccade", "visual_search", "reading_pattern"],
+      "total_duration_minutes": 4,
+      "sensitivity": 0.82,
+      "specificity": 0.75
+    },
+    "dyslexia_screening": {
+      "name": "Cribado de Dislexia",
+      "tests": ["reading_pattern", "prosaccade"],
+      "total_duration_minutes": 2,
+      "sensitivity": 0.78,
+      "specificity": 0.80
+    },
+    "comprehensive":  {
+      "name": "Evaluación Completa",
+      "tests": ["tremor_detection", "smooth_pursuit", "prosaccade", "antisaccade", "reading_pattern"],
+      "total_duration_minutes": 5,
+      "recommended_for": "primera evaluación o síntomas múltiples"
+    }
+  }
+}

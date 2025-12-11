@@ -1,0 +1,311 @@
+extends layout
+
+block content
+    header.header
+        .header-content
+            a.logo(href="/") Read#[span Focus]
+            .test-progress
+span#test-progress-text Test 1 de 5
+. progress-bar
+. progress-fill#progress-fill(style="width: 20%")
+
+main.diagnostic-page
+    .container
+        .diagnostic-task
+            h2#task-title 🎯 Preparando evaluación...
+            p#task-description Espera instrucciones
+
+            .task-area#task-area
+                canvas#task-canvas(width="800" height="600")
+                .moving-target#target(style="display:none")
+
+.task-instructions#task-instructions(style="display:none")
+    h3 Instrucciones
+    ul#instruction-list
+
+.reading-controls
+    button.btn.btn-primary.btn-large#start-task(disabled) Iniciar Test
+    button.btn.btn-secondary#skip-task Saltar Test
+
+#heatmap-preview.heatmap-preview(style="display:none")
+    h3 Mapa de Calor del Test
+    canvas#heatmap-canvas(width="400" height="300")
+
+script.
+    const sessionId = '#{sessionId}';
+    let currentTest = 0;
+    let testStartTime = null;
+    let testData = [];
+
+    const diagnosticTests = [
+        {
+            id: 'tremor_detection',
+            title: '🫱 Test 1: Detección de Temblor',
+            description: 'Mantén la mirada fija en el punto central durante 20 segundos',
+            instructions:  [
+                'Coloca tu cabeza cómodamente',
+                'Mantén la mirada en el punto rojo',
+                'Intenta no mover la cabeza ni los ojos',
+                'Respira normalmente'
+            ],
+            duration: 20000,
+            type: 'fixation_stability',
+            analysis: 'tremor_parkinson'
+        },
+        {
+            id: 'smooth_pursuit',
+            title: '👁️ Test 2: Seguimiento Suave',
+            description:  'Sigue el punto en movimiento con la mirada',
+            instructions: [
+                'El punto se moverá lentamente',
+                'Sigue el punto solo con los ojos',
+                'Mantén la cabeza quieta',
+                'Intenta no perder el punto de vista'
+            ],
+            duration: 30000,
+            type: 'smooth_pursuit',
+            analysis:  'parkinson_pursuit'
+        },
+        {
+            id: 'prosaccade',
+            title: '⚡ Test 3: Sacadas Rápidas',
+            description: 'Mira rápidamente hacia cada punto que aparezca',
+            instructions: [
+                'Los puntos aparecerán en diferentes posiciones',
+                'Mira cada punto lo más rápido posible',
+                'No anticipes la posición',
+                'Sé preciso y rápido'
+            ],
+            duration: 25000,
+            type: 'prosaccade',
+            analysis: 'attention_speed'
+        },
+        {
+            id: 'antisaccade',
+            title: '🎯 Test 4: Sacadas Anti-automáticas',
+            description: 'Mira en dirección OPUESTA al punto que aparece',
+            instructions: [
+                'Aparecerá un punto a un lado',
+                'Mira inmediatamente al lado OPUESTO',
+                'Requiere control voluntario',
+                'Test de función ejecutiva'
+            ],
+            duration: 20000,
+            type: 'antisaccade',
+            analysis:  'executive_function'
+        },
+        {
+            id: 'reading_pattern',
+            title: '📖 Test 5: Patrón de Lectura',
+            description: 'Lee el texto normalmente',
+            instructions: [
+                'Lee el texto a tu ritmo normal',
+                'Intenta comprender lo que lees',
+                'No te preocupes por la velocidad',
+                'Lee de forma natural'
+            ],
+            duration: 40000,
+            type: 'reading',
+            analysis: 'dyslexia_adhd'
+        }
+    ];
+
+    window.addEventListener('load', function() {
+        initDiagnostic();
+    });
+
+    async function initDiagnostic() {
+        if (typeof webgazer !== 'undefined') {
+            await ReadFocusClient.init();
+            ReadFocusClient.startTracking(sessionId, 'diagnostic');
+        }
+
+        showTest(0);
+    }
+
+    function showTest(index) {
+        if (index >= diagnosticTests.length) {
+            finishAllTests();
+            return;
+        }
+
+        const test = diagnosticTests[index];
+        currentTest = index;
+
+        document.getElementById('task-title').textContent = test.title;
+        document.getElementById('task-description').textContent = test.description;
+        document.getElementById('test-progress-text').textContent = 'Test ' + (index + 1) + ' de ' + diagnosticTests.length;
+        document.getElementById('progress-fill').style.width = ((index + 1) / diagnosticTests.length * 100) + '%';
+
+        // Mostrar instrucciones
+        const instrList = document.getElementById('instruction-list');
+        instrList.innerHTML = '';
+        test.instructions.forEach(function(instr) {
+            const li = document. createElement('li');
+            li.textContent = instr;
+            instrList.appendChild(li);
+        });
+        document.getElementById('task-instructions').style.display = 'block';
+
+        document.getElementById('start-task').disabled = false;
+        document.getElementById('start-task').textContent = 'Iniciar Test';
+    }
+
+    document.getElementById('start-task').addEventListener('click', function() {
+        this.disabled = true;
+        this.textContent = 'En progreso...';
+        document.getElementById('task-instructions').style.display = 'none';
+
+        runTest(currentTest);
+    });
+
+    function runTest(index) {
+        const test = diagnosticTests[index];
+        const target = document.getElementById('target');
+        const canvas = document.getElementById('task-canvas');
+        const ctx = canvas.getContext('2d');
+
+        testStartTime = Date.now();
+        testData = [];
+        target.style.display = 'block';
+
+        if (test.type === 'fixation_stability') {
+            // Punto fijo central
+            target.style.left = '50%';
+            target.style.top = '50%';
+            target.style.background = 'red';
+        } else if (test.type === 'smooth_pursuit') {
+            // Movimiento circular suave
+            let angle = 0;
+            const radius = 150;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            const interval = setInterval(function() {
+                angle += 0.02;
+                const x = centerX + Math.cos(angle) * radius;
+                const y = centerY + Math.sin(angle) * radius;
+                target.style.left = (x / canvas.width * 100) + '%';
+                target.style.top = (y / canvas.height * 100) + '%';
+            }, 16);
+
+            setTimeout(function() { clearInterval(interval); }, test.duration);
+
+        } else if (test.type === 'prosaccade' || test.type === 'antisaccade') {
+            // Puntos aleatorios
+            const showRandomTarget = function() {
+                const x = 20 + Math.random() * 60;
+                const y = 20 + Math.random() * 60;
+                target.style. left = x + '%';
+                target.style.top = y + '%';
+                target.style.background = test.type === 'antisaccade' ? 'blue' : 'red';
+            };
+
+            const interval = setInterval(showRandomTarget, 1500);
+            showRandomTarget();
+
+            setTimeout(function() { clearInterval(interval); }, test.duration);
+
+        } else if (test. type === 'reading') {
+            // Mostrar texto para leer
+            target.style.display = 'none';
+            ctx.font = '18px Arial';
+            ctx.fillStyle = '#000';
+            const text = 'El gato negro saltó sobre el muro alto.  María observaba desde la ventana cómo jugaban los niños. El sol brillaba intensamente en el cielo azul. ';
+            wrapText(ctx, text, 50, 100, canvas.width - 100, 30);
+        }
+
+        // Finalizar después de la duración
+        setTimeout(function() {
+            target.style.display = 'none';
+            saveTestData(test);
+            currentTest++;
+            setTimeout(function() {
+                showTest(currentTest);
+            }, 1500);
+        }, test.duration);
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(' ');
+        let line = '';
+
+        for (let n = 0; n < words. length; n++) {
+            const testLine = line + words[n] + ' ';
+            const metrics = ctx.measureText(testLine);
+
+            if (metrics.width > maxWidth && n > 0) {
+                ctx.fillText(line, x, y);
+                line = words[n] + ' ';
+                y += lineHeight;
+            } else {
+                line = testLine;
+            }
+        }
+        ctx.fillText(line, x, y);
+    }
+
+    async function saveTestData(test) {
+        const endTime = Date.now();
+        const duration = endTime - testStartTime;
+
+        // Obtener gaze data del buffer
+        const gazeData = ReadFocusClient.state.gazeBuffer. slice();
+
+        try {
+            await fetch('/api/save-diagnostic-test', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:  JSON.stringify({
+                    session_id: sessionId,
+                    test_type: test.type,
+                    test_name: test.title,
+                    started_at: new Date(testStartTime).toISOString(),
+                    ended_at: new Date(endTime).toISOString(),
+                    duration_ms: duration,
+                    gaze_data: gazeData,
+                    analysis_type: test.analysis
+                })
+            });
+
+            console.log('✅ Test guardado:', test.id);
+        } catch (err) {
+            console.error('❌ Error guardando test:', err);
+        }
+    }
+
+    async function finishAllTests() {
+        document.getElementById('task-title').textContent = '✅ Evaluación Completada';
+        document.getElementById('task-description').textContent = 'Procesando datos con IA...  Esto puede tomar unos segundos. ';
+        document.getElementById('start-task').style.display = 'none';
+        document.getElementById('skip-task').style.display = 'none';
+
+        try {
+            await ReadFocusClient.stopTracking(0);
+
+            // Trigger análisis de IA
+            const response = await fetch('/api/analyze-with-ai', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:  JSON.stringify({ session_id: sessionId })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                window.location.href = '/report?session_id=' + sessionId;
+            } else {
+                alert('Error en análisis: ' + result.error);
+            }
+        } catch (err) {
+            console.error('Error:', err);
+            alert('Error:  ' + err.message);
+        }
+    }
+
+    document.getElementById('skip-task').addEventListener('click', function() {
+        if (confirm('¿Seguro que quieres saltar este test?')) {
+            currentTest++;
+            showTest(currentTest);
+        }
+    });
